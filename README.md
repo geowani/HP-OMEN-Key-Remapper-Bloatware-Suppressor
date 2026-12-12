@@ -37,7 +37,8 @@ The application relies on Windows Management Instrumentation (WMI) to capture dr
 
 ## Screenshots
 
-<!-- Drag and drop your screenshots here in the GitHub editor -->
+<img width="723" height="701" alt="Captura de pantalla 2026-12-12 092137" src="https://github.com/user-attachments/assets/c65a3d6c-e5e6-466e-a5e2-09c8ef287c74" />
+
 
 ## Technical Background & Reverse Engineering
 
