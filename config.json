@@ -1,0 +1,34 @@
+﻿{
+    "settings":  {
+                     "double_click_threshold_ms":  600,
+                     "kill_omen_background":  true,
+                     "language":  "es",
+                     "theme":  "dark"
+                 },
+    "actions":  {
+                    "single_tap":  {
+                                       "name":  "Explorador de Archivos",
+                                       "action_type":  "app",
+                                       "target":  "explorer.exe",
+                                       "arguments":  ""
+                                   },
+                    "double_tap":  {
+                                       "name":  "Terminal de Windows",
+                                       "action_type":  "app",
+                                       "target":  "C:\\Users\\leste\\AppData\\Roaming\\Spotify\\Spotify.exe",
+                                       "arguments":  ""
+                                   },
+                    "triple_tap":  {
+                                       "name":  "Acción 3",
+                                       "action_type":  "app",
+                                       "target":  "C:\\Program Files\\WinRAR\\WinRAR.exe",
+                                       "arguments":  ""
+                                   },
+                    "ctrl_press":  {
+                                       "name":  "Menu OMEN (Ctrl + OMEN)",
+                                       "action_type":  "open_menu",
+                                       "target":  "open_menu",
+                                       "arguments":  ""
+                                   }
+                }
+}
