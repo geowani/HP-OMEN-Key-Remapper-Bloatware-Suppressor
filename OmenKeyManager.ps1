@@ -614,6 +614,13 @@ function Show-OmenMenu {
     $script:currentLang  = if ($config.settings.PSObject.Properties["language"] -and $config.settings.language -eq "en") { "en" } else { "es" }
     $script:currentTheme = if ($config.settings.PSObject.Properties["theme"] -and $config.settings.theme -eq "light") { "light" } else { "dark" }
 
+    if ($config.settings.PSObject.Properties["window_width"] -and [double]$config.settings.window_width -ge $window.MinWidth) {
+        $window.Width = [double]$config.settings.window_width
+    }
+    if ($config.settings.PSObject.Properties["window_height"] -and [double]$config.settings.window_height -ge $window.MinHeight) {
+        $window.Height = [double]$config.settings.window_height
+    }
+
     function Apply-UITheme($theme) {
         $script:currentTheme = $theme
         $isLight = ($theme -eq "light")
@@ -702,6 +709,7 @@ function Show-OmenMenu {
     })
     $btnLangToggle.Add_Click({
         $nextLang = if ($script:currentLang -eq "es") { "en" } else { "es" }
+        $lblSaveStatus.Text = ""
         Apply-UILanguage $nextLang
     })
 
@@ -751,15 +759,27 @@ function Show-OmenMenu {
         $apps = New-Object System.Collections.Generic.List[object]
         $seen = @{}
 
-        $builtins = @(
-            @{ Name = "Explorador de Archivos"; Target = "explorer.exe" },
-            @{ Name = "Terminal de Windows"; Target = "wt.exe" },
-            @{ Name = "Bloc de notas"; Target = "notepad.exe" },
-            @{ Name = "Calculadora"; Target = "calc.exe" },
-            @{ Name = "Paint"; Target = "mspaint.exe" },
-            @{ Name = "Simbolo del sistema (CMD)"; Target = "cmd.exe" },
-            @{ Name = "PowerShell"; Target = "powershell.exe" }
-        )
+        $builtins = if ($script:currentLang -eq "en") {
+            @(
+                @{ Name = "File Explorer"; Target = "explorer.exe" },
+                @{ Name = "Windows Terminal"; Target = "wt.exe" },
+                @{ Name = "Notepad"; Target = "notepad.exe" },
+                @{ Name = "Calculator"; Target = "calc.exe" },
+                @{ Name = "Paint"; Target = "mspaint.exe" },
+                @{ Name = "Command Prompt (CMD)"; Target = "cmd.exe" },
+                @{ Name = "PowerShell"; Target = "powershell.exe" }
+            )
+        } else {
+            @(
+                @{ Name = "Explorador de Archivos"; Target = "explorer.exe" },
+                @{ Name = "Terminal de Windows"; Target = "wt.exe" },
+                @{ Name = "Bloc de notas"; Target = "notepad.exe" },
+                @{ Name = "Calculadora"; Target = "calc.exe" },
+                @{ Name = "Paint"; Target = "mspaint.exe" },
+                @{ Name = "Simbolo del sistema (CMD)"; Target = "cmd.exe" },
+                @{ Name = "PowerShell"; Target = "powershell.exe" }
+            )
+        }
         foreach ($b in $builtins) {
             $seen[$b.Name.ToLower()] = $true
             $apps.Add([PSCustomObject]@{
@@ -826,7 +846,7 @@ function Show-OmenMenu {
 
             <Grid Grid.Row="0" Name="PickerHeader" Background="Transparent" Cursor="Hand" Margin="0,0,0,10">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Seleccionar una aplicaci&#243;n" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="0" Name="LblPickerTitle" Text="Seleccionar una aplicaci&#243;n" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
                 <Button Grid.Column="1" Name="BtnPickerClose" Width="28" Height="28" Background="#282C34" Foreground="#ABB2BF" BorderThickness="0" Cursor="Hand" Content="X" FontSize="11" FontWeight="Bold">
                     <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="14"/></Style></Button.Resources>
                 </Button>
@@ -866,6 +886,7 @@ function Show-OmenMenu {
         $pWin.Owner = $ownerWin
 
         $pHeader = $pWin.FindName("PickerHeader")
+        $pTitle  = $pWin.FindName("LblPickerTitle")
         $pClose  = $pWin.FindName("BtnPickerClose")
         $pSearch = $pWin.FindName("TxtSearchApp")
         $pList   = $pWin.FindName("LstApps")
@@ -873,6 +894,8 @@ function Show-OmenMenu {
         $pSelect = $pWin.FindName("BtnPickerSelect")
 
         if ($script:currentLang -eq "en") {
+            $pWin.Title      = "Select an application"
+            $pTitle.Text     = "Select an application"
             $pBrowse.Content = "Browse file..."
             $pSelect.Content = "Select"
         }
@@ -985,6 +1008,25 @@ function Show-OmenMenu {
         if ($e.Key -eq [System.Windows.Input.Key]::Escape) {
             $window.Close()
             return
+        }
+    })
+
+    $window.Add_Closing({
+        $latest = Get-OmenConfig
+        if ($latest -and $latest.settings) {
+            foreach ($prop in @(
+                @{ Name = "language"; Val = $script:currentLang },
+                @{ Name = "theme"; Val = $script:currentTheme },
+                @{ Name = "window_width"; Val = [int][Math]::Round($window.ActualWidth) },
+                @{ Name = "window_height"; Val = [int][Math]::Round($window.ActualHeight) }
+            )) {
+                if ($null -ne $latest.settings.PSObject.Properties[$prop.Name]) {
+                    $latest.settings.$($prop.Name) = $prop.Val
+                } else {
+                    $latest.settings | Add-Member -MemberType NoteProperty -Name $prop.Name -Value $prop.Val
+                }
+            }
+            Save-OmenConfig $latest | Out-Null
         }
     })
 
